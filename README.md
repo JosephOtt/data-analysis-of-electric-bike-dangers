@@ -1,5 +1,5 @@
 # Data Analysis of the Dangers of Electric Bikes
-Welcome to my first ever personal data science project. Here, I'll be expanding on some existing research regarding the dangers of electric bicycles.
+Welcome to my first ever personal data science project. Here, I'll be expanding on some existing research regarding the dangers of electric bicycles. This project is currently a work in progress.
 <p align="center">
   <img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/70dd93a0-432b-4669-9c0d-6f22d2a7ab3c" />
 </p>
