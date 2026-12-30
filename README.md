@@ -1,5 +1,5 @@
 # Data Analysis of the Dangers of Electric Bikes
-Welcome to my first ever personal data science project.
+Welcome to my first ever personal data science project. Here, I'll be expanding on some existing research regarding the dangers of electric bicycles.
 <p align="center">
   <img width="600" height="400" alt="image" src="https://github.com/user-attachments/assets/70dd93a0-432b-4669-9c0d-6f22d2a7ab3c" />
 </p>
@@ -45,9 +45,9 @@ Consider the first subject from above: **Are micromobility options inherently mo
 
 Let's first verify my initial assumption that electric cyclists wear helmets less often than manual cyclists.
 <p align="center">
-  <img width="540" height="360" alt="Difference in Sample Proportions of Helmeted Manual Cyclists and E-Cyclists" src="https://github.com/user-attachments/assets/94451183-b6b4-4231-8cb8-74710c57031b" />
+  <img width="540" height="360" alt="Difference in Sample Proportions of Helmeted Manual Cyclists and E-Cyclists" src="https://github.com/user-attachments/assets/64976dd9-5caf-4981-aa7f-6627d59213d1" />
 
-  <b>Figure 1:</b> A bootstrapping distribution (n = 100,000) of the difference in sample proportions of helmeted manual and electric cyclists. 95% confidence interval denoted with red lines, point estimate denoted with magenta.
+  <b>Figure 1:</b> A bootstrapping distribution (n = 100,000) of the difference in sample proportions of helmeted manual and electric cyclists. 95% confidence interval denoted with red lines, point estimate denoted with pink.
 </p>
 
 From the confidence interval above, we can estimate that, for all patients in American hospitals, the true proportion of electric cyclists that wear a helmet is 3.79% lower than the true proportion of manual cyclists that wear a helmet, and that we are 95% certain the true difference lies between 1.04% and 6.52%.
@@ -94,24 +94,41 @@ From this model, we find the adjusted odds ratio of bike type to be exp(-0.23627
 
 Let's now explore the second subject from above by exploring the **proportion** of hospital cases that were related to electric bicycles over the years. **TODO: Add annotation ink**
 <p align="center">
-  <img width="540" height="360" alt="Proportion of Ebike Injuries Over Time" src="https://github.com/user-attachments/assets/71220876-86ee-4116-aab1-307d66cb1dd1" />
+  <img width="540" height="360" alt="Proportion of Electric Bike Reports Over Time" src="https://github.com/user-attachments/assets/1b820b20-09a4-4ba1-a9b4-b53e99bfd704" />
+
   
   <b>Figure 2:</b> Time series plot showing the proportion of all hospital records in this sample that were related to electric bicycles by year. The blue line models the change in proportion from 2021 to 2025, the red line models the change in proportion from 2021 to 2024 (extrapolated to include 2025).
 </p>
 
 We notice that, from 2021 to 2024, there is a clear, positive linear relationship between time and the mean proportion of electric bike-related hospital records (&rho; = 0.998) from this sample. However, when considering the proportion between 2024 and 2025, we notice a much sharper increase more closely resembling an exponential relationship. Certainly, we would like to show that the proportion of electric bike related hospital records has increased significantly between 2024 and 2025, but we should also explore the _rate_ at which it is increasing to see if that rate is itself significant.
 
-This ended up being a fairly difficult problem to solve, but this was my solution: I split up the original dataset by year (2021 to 2024) and performed bootstrapping (n = 10000) where, in each loop, I would calculate the mean proportion of electric bike reports in each year. Then, I took the difference of each proportion for neighboring years (2022 minus 2021, 2023 minus 2022, etc), and took the mean of those differences[^4].
+This ended up being a fairly difficult problem to solve, but this was my solution: I split up the original dataset by year (2021 to 2024) and performed bootstrapping (n = 10,000) where, in each loop, I would calculate the mean proportion of electric bike reports in each year. Then, I took the difference of each proportion for neighboring years (2022 minus 2021, 2023 minus 2022, etc), and took the mean of those differences[^4].
 
 In all, this process yielded the following sampling distribution:
 <p align="center">
-  <img width="540" height="360" alt="Difference in Sample Proportions Between Years" src="https://github.com/user-attachments/assets/e748448b-c333-4a11-894c-345f68b327e0" />
+  <img width="540" height="360" alt="Difference in Sample Proportions of Electric Bike Reports Between Years (2021 through 2024)" src="https://github.com/user-attachments/assets/dbcb0bba-ddce-430a-8dff-0c08a9e32560" />
 
-  **Figure 3: TODO add caption**
+
+  **Figure 3:** Sampling distribution (n = 10,000) of the difference in sample proportions of electric bike related hospital reports between any two years, not including 2024 to 2025. The green line denotes the point estimate difference in proportion in this case, the gold lines denote the 99% confidence interval.
 </p>
 
+Now, we would like to find a similar sampling distribution for the difference between 2024 and 2025 alone: 
+<p align="center">
+  <img width="540" height="360" alt="Difference in Sample Proportions of Electric Bike Reports Between Years (2024 to 2025 only)" src="https://github.com/user-attachments/assets/f950f31b-aa71-4fea-a355-1a5e5f47df91" />
 
-As you can see, the difference in proportion between 2024 and 2025 is far beyond the upper bound of this one-sided 99% confidence interval. We can say that, with 99% certainty, the change in the proportion of electric bike reports was greater than the increase between any two years between 2021 and 2024. Now, let's estimate that change: **TODO: Image to be added.**
+  **Figure 4:** Sampling distribution (n = 10,000) of the difference in sample proportions of electric bike related hospital reports between 2024 and 2025. The red line denotes the point estimate difference of proportions, the pink lines denote the 99% confidence interval.
+</p>
+
+Now, we can compare these distributions to one another. Since we only want to know if the distribution from 2024 to 2025 is greater than the distribution from 2021 to 2024, we'll denote the lower confidence bound from the former and the upper confidence bound from the latter:
+<p align="center">
+  <img width="540" height="360" alt="Difference in Sample Proportions of Electric Bike Reports Between Years (2021 through 2025)" src="https://github.com/user-attachments/assets/7150a8bb-9ec4-4251-b56f-fa1abb599655" />
+
+  **Figure 5:** Figures 3 & 4 sharing a single coordinate plane. The green line denotes the point estimate of the difference in proportions from 2021 to 2024, the gold line denotes the 99% upper confidence bound from 2021 to 2024, the pink line denotes the 99% lower confidence bound from 2024 to 2025, and the red line denotes the point estimate of the difference in proportions from 2024 to 2025.
+</p>
+
+We can draw many conclusions from the above distributions. We can say, with 99% certainty, that:
+- There was a significant increase in the true proportion of hospital records that were related to electric bikes in 2025. We estimate this change to be 0.219%, with a 99% confidence interval from 0.178% to 0.258%.
+- There was a significant increase in the rate at which the true proportion of hospital records that were related to electric bikes increased between 2024 and 2025 when compared to earlier years. We estimate this change in rate to be 0.142%/year
 
 [^1]: There's a little nuance here. Each hospital record in the NEISS database is accompanied with a product code defining whatever product is related to the injury. In 2024 and 2025, electric bikes were given their own product code (5045), but for any record before 2024, all micromobility options (including things like electric scooters and mopeds) were listed under a single product code (3215). The scope of this project only focused on electric bikes, so any record tagged 3215 must have also included the words "BIKE" or "BICYCLE" in its narrative to be included in this filtered dataset.
 [^2]: This was done by searching the hospital record's narrative for a few key phrases that would determine if the patient was wearing a helmet or not, such as "NO HELMET" or "NOT WEARING". This is an admittedly naive solution, and certainly led to a handful of records that weren't labelled correctly, but if such mislabeling did occur, it should make up a very small proportion of the data at large.
