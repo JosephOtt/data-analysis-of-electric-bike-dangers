@@ -27,6 +27,8 @@ I imported these data into R to be cleaned. I filtered out any records that had 
 - Whether or not a rider was wearing a helmet, either "Helmeted", "Unhelmeted", or "Other" if the presence of a helmet was inconclusive[^2].
 - Whether or not the rider was under the effects of drugs and/or alcohol, either "Yes" or "No".
 
+I also changed some existing variables to make them a little more concrete for our purposes. Most notably, any patient that was released from the hospital was marked with a "good" disposition, any patient that was either kept in the hospital or died was marked with a "bad" disposition, and all other possible dispositions (ie transferred to another hospital, left the hospital without being seen, etc) were marked as "other".
+
 For the remaining variables, any variable that was not recorded or was lumped into a "Miscellaneous" category was marked as NA. These NA values were dealt with in one of two ways:
 - If less than 5% of the entries in a given variable were NA, all records labelled NA within that variable were removed from the dataset. From the 57820 original values, 3394 were removed in this way.
 - If the mode value of a given variable was NA, that entire variable was removed from the dataset, and would be considered separately. This was the case for two variables defining the location & helmet status of the record.
@@ -39,19 +41,79 @@ For the remaining variables, any variable that was not recorded or was lumped in
 # Analysis
 All analysis was done without the assistance of AI first, and was then looked over by Claude Sonnet afterwards[^3].
 
-Consider the first question from above: **Are micromobility options inherently more dangerous than their manual counterparts, or do they seem more dangerous because their riders don't have access to helmets?**
+Consider the first subject from above: **Are micromobility options inherently more dangerous than their manual counterparts, or do they seem more dangerous because their riders don't have access to helmets?**
 
 Let's first verify my initial assumption that electric cyclists wear helmets less often than manual cyclists.
 <p align="center">
   <img width="540" height="360" alt="Difference in Sample Proportions of Helmeted Manual Cyclists and E-Cyclists" src="https://github.com/user-attachments/assets/94451183-b6b4-4231-8cb8-74710c57031b" />
 
-  <b>Figure 1:</b> A bootstrapping distribution (n = 100,000) of the difference in sample proportions of helmeted manual and electric cyclists. 95% confidence interval denoted with a red line, point estimate denoted with magenta.
+  <b>Figure 1:</b> A bootstrapping distribution (n = 100,000) of the difference in sample proportions of helmeted manual and electric cyclists. 95% confidence interval denoted with red lines, point estimate denoted with magenta.
 </p>
 
 From the confidence interval above, we can estimate that, for all patients in American hospitals, the true proportion of electric cyclists that wear a helmet is 3.79% lower than the true proportion of manual cyclists that wear a helmet, and that we are 95% certain the true difference lies between 1.04% and 6.52%.
 
-This difference may seem shockingly low, but may be explained by the types of each electric or manual cyclist that end up in the hospital. For example, consider the age of the average cyclist by bike type.
+So, we can be reasonably sure that, of the cyclists who go to the hospital, more manual cyclists wear helmets than electric cyclists, as predicted. However, even our upper-bound estimate of 6.52% is much lower than I'd expected. To see if this actually has a measurable effect on the safety (or lack thereof) of electric bikes, let's consider the disposition of a cyclist after a crash while holding helmet status constant. To do this, we must model disposition against bike type & helmet status:
+
+<table align="center">
+  <thead>
+    <tr>
+      <th></th>
+      <th>Estimate</th>
+      <th>Std. Error</th>
+      <th>z value</th>
+      <th>Pr(>|z|)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>(Intercept)</td>
+      <td>1.6444424</td>
+      <td>0.03547826</td>
+      <td>46.350700</td>
+      <td>0.0000000000</td>
+    </tr>
+    <tr>
+      <td>Bike_Type</td>
+      <td>-0.2362779</td>
+      <td>0.07034969</td>
+      <td>-3.358620</td>
+      <td>0.0007833262</td>
+    </tr>
+    <tr>
+      <td>Helmeted</td>
+      <td>-0.1178569</td>
+      <td>0.04842907</td>
+      <td>-2.433598</td>
+      <td>0.0149495867</td>
+    </tr>
+  </tbody>
+</table>
+<p align="center"><b>Table 1:</b> Coefficients of logistic regression model of disposition against bike type and helmet status.</p>
+
+From this model, we find the adjusted odds ratio of bike type to be exp(-0.2362779) = 0.7895612. In other words, even when accounting for helmet status, we predict that patients who rode an electric bicycle are roughly 21.0% more likely to have a bad disposition compared to patients who rode a manual bicycle. Creating a similar model for bike type alone, we find this change in likelihood to be roughly 20.7% when not accounting for helmet status, meaning that helmet status only accounts for around 0.3% of the danger.
+
+Let's now explore the second subject from above by exploring the **proportion** of hospital cases that were related to electric bicycles over the years. **TODO: Add annotation ink**
+<p align="center">
+  <img width="540" height="360" alt="Proportion of Ebike Injuries Over Time" src="https://github.com/user-attachments/assets/71220876-86ee-4116-aab1-307d66cb1dd1" />
+  
+  <b>Figure 2:</b> Time series plot showing the proportion of all hospital records in this sample that were related to electric bicycles by year. The blue line models the change in proportion from 2021 to 2025, the red line models the change in proportion from 2021 to 2024 (extrapolated to include 2025).
+</p>
+
+We notice that, from 2021 to 2024, there is a clear, positive linear relationship between time and the mean proportion of electric bike-related hospital records (&rho; = 0.998) from this sample. However, when considering the proportion between 2024 and 2025, we notice a much sharper increase more closely resembling an exponential relationship. Certainly, we would like to show that the proportion of electric bike related hospital records has increased significantly between 2024 and 2025, but we should also explore the _rate_ at which it is increasing to see if that rate is itself significant.
+
+This ended up being a fairly difficult problem to solve, but this was my solution: I split up the original dataset by year (2021 to 2024) and performed bootstrapping (n = 10000) where, in each loop, I would calculate the mean proportion of electric bike reports in each year. Then, I took the difference of each proportion for neighboring years (2022 minus 2021, 2023 minus 2022, etc), and took the mean of those differences[^4].
+
+In all, this process yielded the following sampling distribution:
+<p align="center">
+  <img width="540" height="360" alt="Difference in Sample Proportions Between Years" src="https://github.com/user-attachments/assets/e748448b-c333-4a11-894c-345f68b327e0" />
+
+  **Figure 3: TODO add caption**
+</p>
+
+
+As you can see, the difference in proportion between 2024 and 2025 is far beyond the upper bound of this one-sided 99% confidence interval. We can say that, with 99% certainty, the change in the proportion of electric bike reports was greater than the increase between any two years between 2021 and 2024. Now, let's estimate that change: **TODO: Image to be added.**
 
 [^1]: There's a little nuance here. Each hospital record in the NEISS database is accompanied with a product code defining whatever product is related to the injury. In 2024 and 2025, electric bikes were given their own product code (5045), but for any record before 2024, all micromobility options (including things like electric scooters and mopeds) were listed under a single product code (3215). The scope of this project only focused on electric bikes, so any record tagged 3215 must have also included the words "BIKE" or "BICYCLE" in its narrative to be included in this filtered dataset.
 [^2]: This was done by searching the hospital record's narrative for a few key phrases that would determine if the patient was wearing a helmet or not, such as "NO HELMET" or "NOT WEARING". This is an admittedly naive solution, and certainly led to a handful of records that weren't labelled correctly, but if such mislabeling did occur, it should make up a very small proportion of the data at large.
 [^3]: This was mostly done just for practice. It may have been more effective to use AI from the start, but I figured it was more important to show off what I could do mostly unassisted. For transparency, AI was used throughout the entire project to help find specific R commands, but the majority was done by hand. It may also have been better to use a more competent AI over Claude Sonnet, but Sonnet comes with the notable benefit of being free.
+[^4]: This may be a naive approach to this problem. For one, this is a relatively small number of repetitions for bootstrapping, but the compute time made it cumbersome to do many more. I think I would have found more success in this regard taking advantage of NumPy arrays in Python. I'm also not very excited about taking the mean of each year, finding the difference, then taking the mean again. I worry that, in taking the average of an average, I'm losing some amount of accuracy. Still, the end result ends up being so convincing that it may not matter.
