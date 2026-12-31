@@ -126,9 +126,16 @@ Now, we can compare these distributions to one another. Since we only want to kn
   **Figure 5:** Figures 3 & 4 sharing a single coordinate plane. The green line denotes the point estimate of the difference in proportions from 2021 to 2024, the gold line denotes the 99% upper confidence bound from 2021 to 2024, the pink line denotes the 99% lower confidence bound from 2024 to 2025, and the red line denotes the point estimate of the difference in proportions from 2024 to 2025.
 </p>
 
+Now, we can be reasonably sure that the rate at which this proportion changed increased from 2024 to 2025, but how much did it increase by?
+<p align = "center">
+  <img width="540" height="360" alt="Difference in Rate of Change of Sample Proportions of Electric Bike Reports" src="https://github.com/user-attachments/assets/b37d319c-78d7-4756-b73a-19e8b8e09c2e" />
+
+  **Figure 6:** Sampling distribution (n = 10,000) of the difference in the rate of change of the proportion of electric bike-related reports. The pink lines denote the 95% confidence interval, the red line denotes the point estimate of this difference.
+</p>
+
 We can draw many conclusions from the above distributions. We can say, with 99% certainty, that:
 - There was a significant increase in the true proportion of hospital records that were related to electric bikes in 2025. We estimate this change to be 0.219%, with a 99% confidence interval from 0.178% to 0.258%.
-- There was a significant increase in the rate at which the true proportion of hospital records that were related to electric bikes increased between 2024 and 2025 when compared to earlier years. We estimate this change in rate to be 0.142%/year
+- There was a significant increase in the rate at which the true proportion of hospital records that were related to electric bikes increased between 2024 and 2025 when compared to earlier years. 
 
 [^1]: There's a little nuance here. Each hospital record in the NEISS database is accompanied with a product code defining whatever product is related to the injury. In 2024 and 2025, electric bikes were given their own product code (5045), but for any record before 2024, all micromobility options (including things like electric scooters and mopeds) were listed under a single product code (3215). The scope of this project only focused on electric bikes, so any record tagged 3215 must have also included the words "BIKE" or "BICYCLE" in its narrative to be included in this filtered dataset.
 [^2]: This was done by searching the hospital record's narrative for a few key phrases that would determine if the patient was wearing a helmet or not, such as "NO HELMET" or "NOT WEARING". This is an admittedly naive solution, and certainly led to a handful of records that weren't labelled correctly, but if such mislabeling did occur, it should make up a very small proportion of the data at large.
