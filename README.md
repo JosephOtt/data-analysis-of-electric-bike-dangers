@@ -22,14 +22,14 @@ I think the above sources are certainly credible and answer most of the question
 # Data Collection
 All data was collected from the [National Electronic Injury Surveillance System](https://www.cpsc.gov/Research--Statistics/NEISS-Injury-Data), (NEISS) a CPSC program that pulls records from a representative sample of American hospitals. From this database, I pulled all records from 2021, after the pandemic when electric bike sales started to [increase most rapidly](https://www.energy.gov/cmei/vehicles/articles/fotw-1321-december-18-2023-e-bike-sales-united-states-exceeded-one-million), through 2025.
 
-I imported these data into R to be cleaned. I filtered out any records that had nothing to do with manual or electric bikes[^1], and added a few more variables to use to answer questions about the differences between manual and electric riders:
+I imported these data into R to be cleaned. To analyze the helmet status of these reports, I filtered out any records that had nothing to do with manual or electric bikes[^1], as well as any records that didn't specify a helmet status. I added a few more variables to use to answer questions about the differences between manual and electric riders:
 - The type of bike the rider was using, either "Manual" or "Electric".
 - Whether or not a rider was wearing a helmet, either "Helmeted", "Unhelmeted", or "Other" if the presence of a helmet was inconclusive[^2].
 - Whether or not the rider was under the effects of drugs and/or alcohol, either "Yes" or "No".
 
 I also changed some existing variables to make them a little more concrete for our purposes. Most notably, any patient that was released from the hospital was marked with a "good" disposition, any patient that was either kept in the hospital or died was marked with a "bad" disposition, and all other possible dispositions (ie transferred to another hospital, left the hospital without being seen, etc) were marked as "other".
 
-For the remaining variables, any variable that was not recorded or was lumped into a "Miscellaneous" category was marked as NA. These NA values were dealt with in one of two ways:
+Any variable that was not recorded or was lumped into a "Miscellaneous" category was marked as NA. These NA values were dealt with in one of two ways:
 - If less than 5% of the entries in a given variable were NA, all records labelled NA within that variable were removed from the dataset. From the 57820 original values, 3394 were removed in this way.
 - If the mode value of a given variable was NA, that entire variable was removed from the dataset, and would be considered separately. This was the case for two variables defining the location & helmet status of the record.
   - As I understand it, convention says this should only be done if at least half of the entries in a variable were NA. This was already true of helmet status, and was very nearly true for location (which was nearly 52% NA). I made a judgement call that it would be better to remove location from the main dataset and consider it later.
@@ -38,9 +38,12 @@ For the remaining variables, any variable that was not recorded or was lumped in
   - For Race, the value for "White" was imputed.
   - For Diagnosis, the value for "Fracture" was imputed.
 
+For the second subject, analyzing the proportion of electric bike related reports over time, I added a new variable specifying if any given report was related to an electric bike and used this to calculate the proportion for any given year. This required much less effort than the first subject since we weren't as worried about missing values.
+
 # Pre-AI Analysis
 All analysis was done without the assistance of AI first, and was then looked over by Claude Sonnet afterwards[^3].
 
+## Helmet Analysis
 Consider the first subject from above: **Are micromobility options inherently more dangerous than their manual counterparts, or do they seem more dangerous because their riders don't have access to helmets?**
 
 Let's first verify my initial assumption that electric cyclists wear helmets less often than manual cyclists.
@@ -90,8 +93,9 @@ So, we can be reasonably sure that, of the cyclists who go to the hospital, more
 </table>
 <p align="center"><b>Table 1:</b> Coefficients of logistic regression model of disposition against bike type and helmet status.</p>
 
-From this model, we find the adjusted odds ratio of bike type to be exp(-0.2362779) = 0.7895612. In other words, even when accounting for helmet status, we predict that patients who rode an electric bicycle are roughly 21.0% more likely to have a bad disposition compared to patients who rode a manual bicycle. Creating a similar model for bike type alone, we find this change in likelihood to be roughly 20.7% when not accounting for helmet status, meaning that helmet status only accounts for around 0.3% of the danger.
+From this model, we find the adjusted odds ratio of bike type to be around 0.790. In other words, even when accounting for helmet status, we predict that patients who rode an electric bicycle are roughly 21.0% more likely to have a bad disposition compared to patients who rode a manual bicycle. Creating a similar model for bike type alone, we find this change in likelihood to be roughly 20.7% when not accounting for helmet status, meaning that helmet status only accounts for around 0.3% of the danger.
 
+## Time Analysis
 Now, to explore the second subject from above, let's investigate the **proportion** of hospital cases that were related to electric bicycles over the years:
 <p align="center">
   <img width="540" height="360" alt="Proportion of Electric Bike Reports Over Time" src="https://github.com/user-attachments/assets/1b820b20-09a4-4ba1-a9b4-b53e99bfd704" />
